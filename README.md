@@ -50,6 +50,8 @@ Data acquisition and source-data assembly notebooks are intentionally outside th
 
 Lucas Shen and Gaurav Sood
 
+<!-- adjacent:start -->
+
 ## 🔗 Adjacent Repositories
 
 - [themains/pwned_voters](https://github.com/themains/pwned_voters) — Have I Been Pwned? Yes. Evidence from HIBP and Emails From Voter Registration Files.
@@ -57,3 +59,5 @@ Lucas Shen and Gaurav Sood
 - [themains/gov_spoof](https://github.com/themains/gov_spoof) — How exposed are national institutions? Measuring whether the world's legislatures, executives, courts and heads of state can be impersonated by email.
 - [themains/gov_privacy](https://github.com/themains/gov_privacy) — How common are third-party cookies, trackers, key loggers, etc. on government websites?
 - [themains/domain_knowledge](https://github.com/themains/domain_knowledge) — Domain Knowledge: Learning with pydomains
+
+<!-- adjacent:end -->
