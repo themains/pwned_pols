@@ -405,24 +405,24 @@ The \textit{OnlinerSpambot} breach was detected within a day. Other serious brea
 
 \subsection{Leaks to Floods? Breaches Over Time}
 
-Finally, we investigate how the exposure from data breaches grows over time. We start with the 9,200 email accounts where legislative start dates are available. \cref{fig:breach_rate_evolution} plots the percentage of emails with a breach associated with them over time. The middle and bottom panel of \cref{fig:breach_rate_evolution} plots the total number of politician emails and breach incidents, respectively. 
+Finally, we investigate how exposure to data breaches grows over time. We start with the 8,740 distinct email addresses for which legislative start dates are available. We count each address once, from its earliest observed legislative start date. \cref{fig:breach_rate_evolution} plots the percentage of these addresses with a breach associated with them over time. The middle and bottom panels plot the cumulative numbers of politician email addresses and breach incidents, respectively.
 
 \begin{figure}[ht]
 \centering
     \includegraphics[width=\textwidth]{figures/breach_rate_evolution.pdf}
 \caption{
-    Breach rate of politician emails over time. This figure plots the percentage of breached politician email accounts ($n = 9,200$) based on the cumulative number of extant email accounts (based on the observed earliest legislative start date) and publicly-known data breaches.
-    Each point represents the percentage of total extant emails found in breaches as of that date.
-    % The sample includes $n = 9,200$ accounts with legislative start dates.
-    % The timeline spans January 2007--Jan 2025.
-    The top panel annotates the five largest percentage jumps and the corresponding breach incidents (dashed vertical red lines). \textit{Disqus} and \textit{Dropbox} happened the same day.
+    Breach rate of politician emails over time ($n = 8,740$). The denominator is the number of distinct addresses that have entered the sample by the date shown. The numerator counts those that have appeared in at least one breach by that date.
+    We use the incident date reported by HIBP. For 313 addresses, the first breach predates the legislative start. We count these addresses as breached upon entry.
+    The top panel annotates the five largest percentage-point increases and the corresponding breach incidents (dashed vertical red lines). \textit{Disqus} and \textit{Dropbox} have the same breach date.
     The middle panel tracks the cumulative number of emails.
     The bottom panel tracks the cumulative number of data breaches.
 }
 \label{fig:breach_rate_evolution}
 \end{figure}
 
-The breach rate starts at zero, but by January 2025, it reaches 37.1\%. This is higher than the 33.0\% reported in \cref{tab:pooled_pols_breach_summary} (Panel A) because the two are computed on different samples: the series here is restricted to the 9,200 accounts with a datable legislative start, whereas Panel A uses all 12,385. The excluded accounts are almost entirely the 2025 cohort, which has not yet entered the risk set and is largely unbreached. While the bottom panel of \cref{fig:breach_rate_evolution} shows a gradual increase in publicly-known breaches over time, breach rates do not follow that pattern. Instead, increases in exposure are concentrated around a few incidents, as indicated by many sharp stepwise increases in breach rate among extant politician emails. Five incidents with an outsized impact on politician breaches are the \textit{LinkedIn} (2012), \textit{Dropbox} (2012), \textit{OnlinerSpambot} (2017), \textit{VerificationsIO} (2019), and \textit{db8151dd} (2020) breaches (see also \cref{tab:top20_pols_breach_incidences}). Overall, \cref{fig:breach_rate_evolution} suggests that a small number of large-scale breaches drive exposure.\footnote{The small dips in the percentage of accounts with a breach reflect those cases where a new cohort of emails joins the pool. \cref{fig:breach_rate_evolution_pre2007_fixedcohort} follows a small and fixed cohort of emails that existed before 2007 and shows a monotonic pattern that is similar to the pattern we see in \cref{fig:breach_rate_evolution}, with a few incidents driving most of the breaches, and with breach rate reaching close to 70\% by Jan 2025. This aligns with \cref{fig:fixef_plot_model3_dseriousbreach} (and \cref{fig:fixef_plot_model1_dbreach}), confirming that earlier email accounts have a higher breach probability.}
+The breach rate starts at zero and reaches 35.4\% (3,094 of 8,740) by the end of January 2025. This is higher than the 33.0\% reported in \cref{tab:pooled_pols_breach_summary} (Panel A) for all 12,385 addresses. The 3,645 excluded addresses are from the 2025 cohort and lack a legislative start date. Of these, 27.4\% (999) appear in at least one breach.
+
+While the bottom panel of \cref{fig:breach_rate_evolution} shows a gradual increase in breaches over time, breach rates do not follow that pattern. Instead, increases in exposure are concentrated around a few incidents. The five largest jumps coincide with the \textit{LinkedIn} (2012), \textit{Disqus} and \textit{Dropbox} (2012), \textit{OnlinerSpambot} (2017), \textit{VerificationsIO} (2019), and \textit{db8151dd} (2020) breaches (see also \cref{tab:top20_pols_breach_incidences}). Overall, \cref{fig:breach_rate_evolution} suggests that a small number of large-scale breaches drive exposure.\footnote{The dips in the percentage of accounts with a breach occur when a new cohort of emails joins the pool. \cref{fig:breach_rate_evolution_pre2007_fixedcohort} follows a fixed cohort of addresses with legislative starts before 2007. The breach rate rises monotonically to 70.8\% (458 of 647) by the end of January 2025, again with a few incidents driving most of the increase. This aligns with \cref{fig:fixef_plot_model3_dseriousbreach} (and \cref{fig:fixef_plot_model1_dbreach}), where addresses with earlier legislative starts have a higher breach probability.}
 
 \section{Discussion}
 Data breaches expose people to theft, extortion, impersonation, and blackmail. When the target is a politician, the social cost of a breach is likely considerably higher. Politicians handle sensitive government information, influence policy, and engage with influential figures. Their public statements shape discourse. The corresponding risks from impersonation, blackmail, etc., are hence greater \citep[for example,][]{dnc2016hack_guardian, macron2017hack, germany2019, twitterhack2020, twitterhackwitman2022}, and compound the substantial cybersecurity gaps documented in government infrastructure worldwide \citep{Ribeiro2025GIQ}. The threat is amplified when we account for systematic efforts to exploit information or election interference, misinformation campaigns, and undermining of democracy \citep{dnc2016hack_guardian, dnc2016hack_crowdstrike, macron2017hack, uk2017breach, germany2019, shires2019, norway2020, finland2020, twitterhack2020, tomz2020}.
@@ -646,10 +646,8 @@ In summary, politicians' contact data circulates widely in public breach corpora
     \includegraphics[width=\textwidth]{figures/breach_rate_evolution_pre2007_fixedcohort.pdf}
 \caption{
     Breach rate of a fixed cohort of politician emails over time.
-    Similar to \cref{fig:breach_rate_evolution}, except that this plot follows a fixed cohort of n = 679 politician emails where the earliest known date is before 2007 (the first recorded HIBP breach is on 12 July 2007, \cref{tab:hibp_breach_summary}).
-    The top panel annotates a few of the largest jumps in percentage and the corresponding breach incidents.
-    % The middle panel tracks the cumulative number of emails.
-    % The bottom panel tracks the cumulative number of data breaches.
+    Similar to \cref{fig:breach_rate_evolution}, except that this plot follows a fixed cohort of politician email addresses ($n = 647$) with an observed legislative start before 2007 (the first recorded HIBP breach is on 12 July 2007, \cref{tab:hibp_breach_summary}).
+    Labels identify the five largest percentage-point increases in either figure and the corresponding incidents.
 }
 \label{fig:breach_rate_evolution_pre2007_fixedcohort}
 \end{figure*}

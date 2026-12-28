@@ -262,6 +262,7 @@ tables-ms: ## Wrap pipeline fragments into the table_*/regtab files ms.tex input
 
 .PHONY: check-numbers
 check-numbers: ## Assert every headline number in ms.tex still matches the data
+	@cd scripts && $(abspath $(VENVPATH))/bin/python -m unittest test_breach_evolution
 	@echo "==> $@"
 	cd scripts && $(abspath $(VENVPATH))/bin/python 13_check_ms_numbers.py --verbose
 
