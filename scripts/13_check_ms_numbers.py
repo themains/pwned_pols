@@ -56,6 +56,8 @@ FOREIGN_MARKERS = (
 UNSUPPORTED_CLAIMS = (
     "north of 50\\%",
     "more than 50\\%",
+    "serious breach is over 50\\%",
+    "serious breaches of politicians exceeds 50\\%",
     "true rate of serious",
 )
 
@@ -505,6 +507,7 @@ def check_evolution(results):
 # parties / 54 countries to 7,082 / 359 / 53.
 SUPERSEDED = {
     "7,188": "7,082 (fixest now drops 106 singleton parties)",
+    "7.8 percentage point increase": "7.9 points (column 4)",
     "465": "359 (singleton parties dropped)",
 }
 

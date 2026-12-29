@@ -23,6 +23,11 @@ The analysis pipeline is:
 
 Data acquisition and source-data assembly notebooks are intentionally outside the build. Their inputs are frozen and checked by `make check-inputs`.
 
+### Frozen roster limitations
+
+* The Uttar Pradesh source has 285 of 412 records with a different number of fields from the header. Notebook 04 reads the email column by position. Addresses elsewhere in a row can be missed. Rebuilding the roster would require checking the original records before assigning those fields.
+* Stage 06 retains a historical list of six manual exclusions. Despite the comment in the R utilities, three of the six have matches after normalization. We preserve the exclusions to reproduce the published sample. A normalized match alone cannot establish ownership.
+
 ### Data and source scripts
 
 * Politician Email Data
@@ -33,9 +38,9 @@ Data acquisition and source-data assembly notebooks are intentionally outside th
 	* [Norwegian Parliament (2025)](data/no/)
   	* [Greek Parliament](data/gr)
   	* [Argentinian Parliament](data/ar/)
-  	* [Brazilian Parliament](data/ng/)
-  	* [Nigerian Parliament](data/sg)
-  	* [Singaporean Parliament](data/br/)
+	* [Brazilian Parliament](data/br/)
+	* [Nigerian Parliament](data/ng/)
+	* [Singaporean Parliament](data/sg/)
 	* [Indian Parliament (1999--2025)](data/india/)
 	* Indian State Legislatures (2025)
 		* [Bihar](data/india/bihar/)
