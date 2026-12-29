@@ -56,6 +56,8 @@ FOREIGN_MARKERS = (
 UNSUPPORTED_CLAIMS = (
     "north of 50\\%",
     "more than 50\\%",
+    "serious breach is over 50\\%",
+    "serious breaches of politicians exceeds 50\\%",
     "true rate of serious",
 )
 
@@ -156,7 +158,7 @@ def all_table_text():
     """Emitted fragments plus the whole manuscript.
 
     ms_prose() strips table and figure environments, so a value stated only in
-    a caption (n = 679 in the fixed-cohort figure) is absent from prose but very
+    a caption (e.g., a cohort size) is absent from prose but very
     much present in the paper. This is the 'stated somewhere, just not in the
     running text' fallback.
     """
@@ -173,10 +175,6 @@ def all_table_text():
 PHRASED_IN_WORDS = {
     "HIBP breaches in catalogue": "more than 850 public breaches",
     "share breached (%)": "Nearly one in three",
-    # 71.4% after the case-sensitivity fix in 10_breach_rate_evolution; the
-    # footnote to fig:breach_rate_evolution says "close to 70\%", which the
-    # corrected value still satisfies (it did so from below at 66.9%).
-    "pre-2007 cohort rate (%)": r"close to 70\%",
 }
 
 
@@ -238,12 +236,6 @@ def build_claims():
         frag_cell("pooled_pols_breach_number_summary.tex", 2, 2),
         note="from fragment",
     )
-
-    # -- 10_breach_rate_evolution: the two numbers that exist only inside a
-    # figure, so nothing could check them until now. Recomputed here from the
-    # same inputs the notebook uses.
-    for name, value in breach_rate_evolution_stats().items():
-        claim(name, value)
 
     # -- SI: breach provenance, population benchmark, stealer logs
     for name, value in si_stats().items():
@@ -376,12 +368,12 @@ def si_stats():
         return {"SI stats": "UNTESTABLE -- run scripts/17_breach_taxonomy.R"}
 
     n = len(addr)
-    pct = lambda emails: f"{100 * len(set(emails)) / n:.1f}"
+
+    def pct(emails):
+        return f"{100 * len(set(emails)) / n:.1f}"
 
     out = {
-        "SI service-compromise share (%)": pct(
-            hits.email[hits.tax_class == "service"]
-        ),
+        "SI service-compromise share (%)": pct(hits.email[hits.tax_class == "service"]),
         "SI aggregator share (%)": pct(hits.email[hits.tax_class == "aggregator"]),
         "SI combolist share (%)": pct(hits.email[hits.tax_class == "combolist"]),
     }
@@ -421,8 +413,9 @@ def si_stats():
     out["SI catalogue-only politicians breached (%)"] = (
         f"{100 * in_common.email.nunique() / n:.1f}"
     )
+    service = set(in_common.email[in_common.tax_class == "service"])
     out["SI era-matched politicians service (%)"] = (
-        f"{100 * len(set(in_common.email[in_common.tax_class == 'service']) & set(era)) / len(era):.1f}"
+        f"{100 * len(service & set(era)) / len(era):.1f}"
     )
     out["SI era-matched politicians (n)"] = f"{len(era):,}"
     out["SI era-matched politicians breached (%)"] = (
@@ -451,67 +444,60 @@ def si_stats():
     return out
 
 
-def breach_rate_evolution_stats():
-    """Recompute the evolution series endpoints independently of the notebook.
+def check_evolution(results):
+    """Check the two curves against stage 06, which counts hits in R."""
+    from breach_evolution import END, SGP_OPENINGS, first_breaches
 
-    The notebook renders these into figures/breach_rate_evolution*.pdf and
-    nowhere else, so they were unverifiable. Recomputing them here means the
-    figure and the prose are checked against the same source.
+    cols = ["email", "cc3", "leg_start_date", "leg_start_year", "nbreach"]
+    df = pd.read_csv(os.path.join(DATA, "email_lvl_cov.csv"), usecols=cols)
+    catalog = pd.read_csv(os.path.join(DATA, "breaches_01_2025.csv"))
+    # The stage 06 outcome includes all breaches in the frozen catalog.
+    catalog["BreachDate"] = pd.to_datetime(catalog.BreachDate)
+    assert catalog.BreachDate.max() <= END
+    starts = pd.to_datetime(df.leg_start_date).copy()
+    sg = df.cc3 == "SGP"
+    starts.loc[sg] = pd.to_datetime(df.loc[sg, "leg_start_year"].map(SGP_OPENINGS))
+    assert starts[sg].notna().all()
+    dated = set(df.loc[starts <= END, "email"])
+    fixed = set(df.loc[starts < "2007-01-01", "email"])
+    hits = set(df.loc[df.nbreach > 0, "email"])
+    first = first_breaches(catalog)
+    assert set(df.email) & set(first.index) == hits
+    entry = starts.groupby(df.email).min().dropna()
+    prior = (first.reindex(entry.index) < entry).sum()
+    excluded = set(df.email) - dated
+    assert set(df.loc[df.email.isin(excluded), "leg_start_year"]) == {2025}
+    assert starts.dropna().le(END).all()
 
-    The join key must be lowercased: 382 HIBP filenames preserve scraped
-    capitalization (Mark.Coulton.MP@aph.gov.au) while email_lvl_cov.csv is
-    lowercased, and joining raw silently scores 380 addresses -- mostly CAN,
-    AUS and GBR -- as never breached.
-    """
-    hibp = pd.concat(
-        [
-            pd.read_csv(os.path.join(DATA, "everypol_hibp.csv")),
-            pd.read_csv(os.path.join(DATA, "scraped_pol_hibp.csv")),
-        ],
-        ignore_index=True,
-    )
-    hibp = hibp[hibp.Present]
-    cat = pd.read_csv(
-        os.path.join(DATA, "breaches_01_2025.csv"), usecols=["Name", "BreachDate"]
-    )
-    hibp = hibp.merge(cat, left_on="Breach", right_on="Name", how="left")
-    first = hibp.assign(k=hibp.Filename.str.lower()).groupby("k")["BreachDate"].min()
+    def rate(group):
+        return f"{100 * len(group & hits) / len(group):.1f}" + r"\%"
 
-    df = pd.read_csv(
-        os.path.join(DATA, "email_lvl_cov.csv"),
-        usecols=["email", "cc3", "leg_start_date", "leg_start_year"],
-    )
-    # Singapore legislature start dates are absent upstream; the notebook
-    # patches them from leg_start_year.
-    sgp = {
-        2021: "2020-08-24",
-        2016: "2016-01-15",
-        2011: "2011-10-10",
-        2006: "2006-11-02",
-        2001: "2002-03-25",
-    }
-    df["leg_start_date"] = (
-        pd.Series(pd.NA, index=df.index)
-        .where(df.cc3 != "SGP", df.leg_start_year.map(sgp))
-        .fillna(df.leg_start_date)
-    )
-    # Rows with no datable start cannot be placed on the timeline at all. 3,644
-    # of the 3,715 dropped enter in 2025, after the series ends, so this costs
-    # 0.07pp at the endpoint and nothing in the fixed cohort.
-    df = df.dropna(subset=["leg_start_date"])
-    df["leg_start_date"] = pd.to_datetime(df["leg_start_date"])
-
-    end = pd.Timestamp("2025-02-01")
-    breached = df.email.str.lower().map(first)
-    hit = breached.notna() & (pd.to_datetime(breached) < end)
-
-    cohort = df.leg_start_date < pd.Timestamp("2007-01-01")
-    return {
-        "evolution denominator": f"{len(df):,}",
-        "evolution endpoint (%)": f"{100 * hit.mean():.1f}",
-        "pre-2007 cohort n": f"{cohort.sum():,}",
-        "pre-2007 cohort rate (%)": f"{100 * hit[cohort].mean():.1f}",
-    }
+    text = read_text(MS)
+    main = text.split(r"\subsection{Leaks to Floods? Breaches Over Time}", 1)[1]
+    main = main.split(r"\section{Discussion}", 1)[0]
+    fixed_caption = text.split("Breach rate of a fixed cohort", 1)[1].split(
+        r"\label{fig:breach_rate_evolution_pre2007_fixedcohort}", 1
+    )[0]
+    checks = [
+        ("breached before entry", f"For {prior:,} addresses, the first breach", main),
+        ("evolution sample", f"the {len(dated):,} distinct", main),
+        ("evolution caption", f"$n = {len(dated):,}$", main),
+        (
+            "evolution endpoint",
+            f"{rate(dated)} ({len(dated & hits):,} of {len(dated):,})",
+            main,
+        ),
+        ("undated addresses", f"{len(excluded):,} excluded", main),
+        ("undated rate", f"{rate(excluded)} ({len(excluded & hits):,})", main),
+        ("pre-2007 cohort", f"$n = {len(fixed):,}$", fixed_caption),
+        (
+            "pre-2007 endpoint",
+            f"{rate(fixed)} ({len(fixed & hits):,} of {len(fixed):,})",
+            main,
+        ),
+    ]
+    for name, expected, passage in checks:
+        results.append((name, expected, "ok" if expected in passage else "missing"))
 
 
 # Values the published table once carried that a later rerun changed. If prose
@@ -521,6 +507,7 @@ def breach_rate_evolution_stats():
 # parties / 54 countries to 7,082 / 359 / 53.
 SUPERSEDED = {
     "7,188": "7,082 (fixest now drops 106 singleton parties)",
+    "7.8 percentage point increase": "7.9 points (column 4)",
     "465": "359 (singleton parties dropped)",
 }
 
@@ -681,6 +668,7 @@ def main():
             fails.append((name, value))
 
     extra = []
+    check_evolution(extra)
     check_regtab(prose, extra)
     check_crosscountry(extra)
     if extra:
@@ -694,9 +682,7 @@ def main():
 
     print()
     if fails:
-        print(
-            f"{len(fails)} value(s) computed here do not appear in the manuscript prose."
-        )
+        print(f"{len(fails)} value(s) missing from the expected manuscript passages.")
         print("Either the prose is stale, or the quantity is phrased differently")
         print("(e.g. 'nearly one in three' for 33.0). Check each before dismissing.")
         return 1
