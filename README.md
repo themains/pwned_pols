@@ -54,7 +54,7 @@ Lucas Shen and Gaurav Sood
 
 ## 🔗 Adjacent Repositories
 
-- [themains/pwned_survey](https://github.com/themains/pwned_survey) — How Often Are Americans' Accounts Breached?
+- [themains/pwned_survey](https://github.com/themains/pwned_survey) — Replication materials for "Pwned: The Risk of Exposure From Data Breaches" \(Proceedings of the 10th ACM Conference on Web Science, 2019\)
 - [themains/pwned_voters](https://github.com/themains/pwned_voters) — Have I Been Pwned? Yes. Evidence from HIBP and Emails From Voter Registration Files.
 - [themains/gov_spoof](https://github.com/themains/gov_spoof) — How exposed are national institutions? Measuring whether the world's legislatures, executives, courts and heads of state can be impersonated by email.
 
